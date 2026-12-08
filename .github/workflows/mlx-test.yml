@@ -36,7 +36,7 @@ jobs:
           source ~/.mlx-venv/bin/activate
           python -c "
           from mlx_lm import load, generate
-          model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
+          model, tokenizer = load('mlx-community/Qwen3-8B-4bit')
           response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50)
           print('RESPONSE:', response)
           assert '4' in response, 'Expected 4 in response'
@@ -48,8 +48,8 @@ jobs:
           source ~/.mlx-venv/bin/activate
           python -c "
           from mlx_lm import load, generate
-          model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
-          draft, _ = load('mlx-community/Qwen3.5-0.8B-MLX-4bit')
+          model, tokenizer = load('mlx-community/Qwen3-8B-4bit')
+          draft, _ = load('mlx-community/Qwen3-0.6B-4bit')
           response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50, draft_model=draft)
           print('SPECULATIVE RESPONSE:', response)
           assert '4' in response, 'Expected 4 in response'
