@@ -37,7 +37,9 @@ jobs:
           python -c "
           from mlx_lm import load, generate
           model, tokenizer = load('mlx-community/Qwen3-8B-4bit')
-          response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50)
+          messages = [{"role": "user", "content": "What is 2+2?"}]
+          prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False)
+          response = generate(model, tokenizer, prompt=prompt, max_tokens=50)
           print('RESPONSE:', response)
           assert '4' in response, 'Expected 4 in response'
           print('TEST PASSED')
@@ -50,7 +52,9 @@ jobs:
           from mlx_lm import load, generate
           model, tokenizer = load('mlx-community/Qwen3-8B-4bit')
           draft, _ = load('mlx-community/Qwen3-0.6B-4bit')
-          response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50, draft_model=draft)
+          messages = [{"role": "user", "content": "What is 2+2?"}]
+          prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False)
+          response = generate(model, tokenizer, prompt=prompt, max_tokens=50, draft_model=draft)
           print('SPECULATIVE RESPONSE:', response)
           assert '4' in response, 'Expected 4 in response'
           print('SPECULATIVE TEST PASSED')
