@@ -14,23 +14,26 @@ jobs:
           echo "=== Runner Info ==="
           sysctl -n machdep.cpu.brand_string
           sysctl -n hw.memsize | awk '{printf "RAM: %.0f GB\n", $1/1073741824}'
-          python3 --version || echo "Python not found"
 
-      - name: Setup Python (no sudo)
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Install Python from python.org (signed, no sudo, no Applications)
+        run: |
+          curl -fsSL https://www.python.org/ftp/python/3.12.8/python-3.12.8-macos11.pkg -o /tmp/python.pkg
+          installer -pkg /tmp/python.pkg -target CurrentUserHomeDirectory
+          export PATH="$HOME/Library/Frameworks/Python.framework/Versions/3.12/bin:$PATH"
+          python3 --version
+          python3 -m pip --version
 
       - name: Create venv and install mlx-lm (no sudo, no Applications)
         run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
+          export PATH="$HOME/Library/Frameworks/Python.framework/Versions/3.12/bin:$PATH"
+          python3 -m venv ~/.mlx-venv
+          source ~/.mlx-venv/bin/activate
           pip install mlx-lm
           python -c "import mlx_lm; print('mlx-lm', mlx_lm.__version__)"
 
       - name: Download and run model (no sudo, no Applications)
         run: |
-          source .venv/bin/activate
+          source ~/.mlx-venv/bin/activate
           python -c "
           from mlx_lm import load, generate
           model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
@@ -42,7 +45,7 @@ jobs:
 
       - name: Test speculative decoding (no sudo, no Applications)
         run: |
-          source .venv/bin/activate
+          source ~/.mlx-venv/bin/activate
           python -c "
           from mlx_lm import load, generate
           model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
