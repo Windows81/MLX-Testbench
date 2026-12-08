@@ -1,0 +1,49 @@
+name: MLX Model Testbench
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  mlx-test:
+    runs-on: macos-latest
+    steps:
+      - name: Check runner specs
+        run: |
+          echo "=== Runner Info ==="
+          sysctl -n machdep.cpu.brand_string
+          sysctl -n hw.memsize | awk '{printf "RAM: %.0f GB\n", $1/1073741824}'
+          python3 --version
+          which python3
+
+      - name: Install mlx-lm (no sudo, no Applications)
+        run: |
+          python3 -m pip install --user mlx-lm
+          export PATH="$HOME/.local/bin:$PATH"
+          python3 -c "import mlx_lm; print('mlx-lm', mlx_lm.__version__)"
+
+      - name: Download and run model (no sudo, no Applications)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          python3 -c "
+          from mlx_lm import load, generate
+          model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
+          response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50)
+          print('RESPONSE:', response)
+          assert '4' in response, 'Expected 4 in response'
+          print('TEST PASSED')
+          "
+
+      - name: Test speculative decoding (no sudo, no Applications)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          python3 -c "
+          from mlx_lm import load, generate
+          model, tokenizer = load('mlx-community/Qwen3.5-4B-MLX-4bit')
+          draft, _ = load('mlx-community/Qwen3.5-0.8B-MLX-4bit')
+          response = generate(model, tokenizer, prompt='What is 2+2?', max_tokens=50, draft_model=draft)
+          print('SPECULATIVE RESPONSE:', response)
+          assert '4' in response, 'Expected 4 in response'
+          print('SPECULATIVE TEST PASSED')
+          "
